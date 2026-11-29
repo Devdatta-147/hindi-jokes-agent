@@ -263,10 +263,10 @@ def draw_character(scene, name, time, speaker):
     else:
         word_speaking = speaking
 
-    # Natural blinking
     # Natural blinking with different timing for each character
-blink_cycle = (time + phase * 1.7) % 4.2
-blink = blink_cycle < 0.16
+    blink_cycle = (time + phase * 1.7) % 4.2
+    blink = blink_cycle < 0.16
+
     # Listener reaction
     reaction = (
         not speaking
