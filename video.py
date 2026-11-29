@@ -238,23 +238,17 @@ def draw_character(scene, name, time, speaker):
     y += int(idle_bob + reaction_nod - punchline_lean)
     x += int(body_sway)
 
-    # Smooth, natural head movement
-head_angle = (
-    2.5 * math.sin(time * 1.4 + phase)
-    + 1.2 * math.sin(time * 2.6 + phase)
-)
+       # Smooth, natural head movement
+    head_angle = (
+        2.5 * math.sin(time * 1.4 + phase)
+        + 1.2 * math.sin(time * 2.6 + phase)
+    )
 
+    # Listener reaction and punchline head movement
     if line is not None and not speaking:
         head_angle += 4.0 * math.sin(elapsed * 7.0) * math.exp(-elapsed * 1.0)
     elif speaking and progress > 0.72:
         head_angle -= 3.0 * math.sin((progress - 0.72) * math.pi / 0.28)
-
-    head = layers["head_normal"].rotate(
-        head_angle,
-        resample=Image.Resampling.BICUBIC,
-        center=(215, 170)
-    )
-
     hair = layers["hair"].rotate(
         head_angle,
         resample=Image.Resampling.BICUBIC,
