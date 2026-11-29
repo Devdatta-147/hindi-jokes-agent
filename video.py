@@ -280,72 +280,49 @@ blink = blink_cycle < 0.16
         and elapsed < 0.55
     )
 
+        # Natural facial expressions and improved talking animation
     eyes = "eyes_normal"
     mouth = "mouth_closed"
 
     if reaction:
         if name == "Bobby":
             eyes = "eyes_surprised"
+            mouth = "mouth_surprise"
         else:
             eyes = "eyes_narrow"
-
-        mouth = "mouth_closed"
+            mouth = "mouth_smile"
 
     elif speaking and word_speaking:
 
-        # Word-timed mouth movement
+        # More varied mouth movement while speaking
         if word_timings and word is not None:
-            word_start = word["start"]
-            word_end = word["end"]
+            word_duration = max(0.05, word["end"] - word["start"])
+            word_progress = (time - word["start"]) / word_duration
 
-            word_duration = max(
-                0.05,
-                word_end - word_start
-            )
-
-            word_phase = (
-                time - word_start
-            ) / word_duration
-
-            if name == "Bobby":
-                mouth_speed = 10
-                open_ratio = 0.58
-            else:
-                mouth_speed = 7
-                open_ratio = 0.48
-
-            cycle = (word_phase * mouth_speed) % 1.0
-
-            if cycle < open_ratio:
-                mouth = "mouth_open"
-            else:
-                mouth = "mouth_closed"
+            mouth_speed = 8.5 if name == "Bobby" else 7.0
+            mouth_cycle = (word_progress * mouth_speed) % 1.0
 
         else:
-            # Fallback if word timings are unavailable
-            if name == "Bobby":
-                mouth = (
-                    "mouth_open"
-                    if int(time * 8) % 2 == 0
-                    else "mouth_closed"
-                )
-            else:
-                mouth = (
-                    "mouth_open"
-                    if int(time * 6) % 2 == 0
-                    else "mouth_closed"
-                )
+            mouth_speed = 9 if name == "Bobby" else 7
+            mouth_cycle = (time * mouth_speed + phase) % 1.0
 
-        # Character expressions
+        if progress > 0.82 and name == "Bobby":
+            mouth = "mouth_laugh"
+        elif mouth_cycle < 0.58:
+            mouth = "mouth_open"
+        else:
+            mouth = "mouth_closed"
+
+        # Speaking expressions
         if name == "Bobby":
-            if 0.25 < progress < 0.42:
+            if progress > 0.72:
                 eyes = "eyes_surprised"
-            elif 0.55 < progress < 0.72:
+            elif 0.35 < progress < 0.60:
                 eyes = "eyes_narrow"
         else:
-            if 0.20 < progress < 0.68:
+            if 0.20 < progress < 0.65:
                 eyes = "eyes_narrow"
-            elif 0.72 < progress < 0.88:
+            elif progress > 0.75:
                 eyes = "eyes_worried"
 
     else:
@@ -357,10 +334,9 @@ blink = blink_cycle < 0.16
 
         mouth = "mouth_smile"
 
-    # Blinking overrides eye expression
+    # Natural blinking
     if blink:
         eyes = "eyes_closed"
-
     # --------------------------------
     # NEW: DYNAMIC ARM POSE SELECTION
     # --------------------------------
